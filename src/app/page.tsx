@@ -29,18 +29,18 @@ const profileContent = {
     ],
     toolGroups: [
       { title: "Frontend", note: "Interfaces claras y responsivas.", tools: ["React", "TypeScript", "Next.js", "Tailwind CSS"] },
-      { title: "Backend & datos", note: "Servicios sólidos e integraciones.", tools: ["Node.js", "Python", "PostgreSQL", "Supabase", "MongoDB"] },
-      { title: "Soporte & flujo", note: "Orden para trabajar mejor.", tools: ["Git / GitHub", "Automatización", "M365", "GitHub Copilot"] },
+      { title: "Backend & datos", note: "Servicios sólidos e integraciones.", tools: ["Node.js", "Python", "PostgreSQL", "Supabase", "MongoDB", "Power BI", "SQL"] },
+      { title: "Soporte & flujo", note: "Orden para trabajar mejor.", tools: ["Git / GitHub", "Automatización", "Excel (Intermedio-Avanzado)", "M365", "GitHub Copilot"] },
     ],
     education: "Ingeniería Civil Informática / Último año de carrera, con formación en desarrollo de software, sistemas y gestión de proyectos tecnológicos.",
     values: ["Resolución de problemas", "Aprendizaje continuo"],
     timeline: [
       { date: "Mayo 2026 — Actualidad", title: "Soporte de TI y mantenimiento de plataforma comercial", label: "Servicios de TI", logo: "/projects/polvotek.png", text: "Aseguro la continuidad operativa de una plataforma automatizada de reportes comerciales, monitoreando el flujo de datos y resolviendo incidencias en tiempo real.", highlights: ["Operatividad de plataforma automatizada", "Monitoreo del flujo de datos", "Resolución de incidencias"] },
       { date: "Diciembre 2025 — Febrero 2026", title: "Practicante de Ingeniería de Software", logo: "/projects/polvotek.png", text: "Diseñé y construí un sistema de extracción de datos que automatizó la generación de reportes comerciales y eliminó el ingreso manual de información.", highlights: ["Automatización completa de reportes", "Menores tiempos de respuesta", "Mayor exactitud de la información"] },
-      { date: "Agosto 2024 — Diciembre 2024", title: "Líder de Desarrollo Móvil", label: "Liderazgo técnico", logo: "/projects/sentiment.png", text: "Lideré la construcción de la aplicación móvil Sentiment, coordinando la integración, la arquitectura y las distintas fases de desarrollo hasta lograr un producto funcional.", highlights: ["Coordinación del equipo técnico", "Supervisión de la arquitectura", "Integración cohesionada de módulos"] },
+      { date: "Agosto 2025 — Diciembre 2025", title: "Desarrollador Full-Stack", label: "Liderazgo técnico", logo: "/projects/sentiment.png", text: "Lideré la construcción de la aplicación móvil Sentiment, coordinando la integración, la arquitectura y las distintas fases de desarrollo hasta lograr un producto funcional.", highlights: ["Coordinación del equipo técnico", "Supervisión de la arquitectura", "Integración cohesionada de módulos"] },
     ],
     projects: [
-      { number: "01", title: "Plataforma Web para Reportes comerciales", type: "Automatización", color: "project-coral", company: "AUTOMATIZACIÓN", description: "Landing page y pipeline de automatización para extraer y generar informes de datos operativos, eliminando tareas manuales y mejorando los tiempos y la precisión comercial.", technologies: ["Node.js", "Python", "Docker", "Render"], image: "/projects/Reporte-Polvotek.png", url: "#contacto" },
+      { number: "01", title: "Plataforma Web para Reportes comerciales", type: "Automatización", color: "project-coral", company: "AUTOMATIZACIÓN", description: "Landing page y pipeline de automatización para extraer y generar informes de datos operativos, eliminando tareas manuales y mejorando los tiempos y la precisión comercial.", technologies: ["Node.js", "Python", "Docker", "Render"], image: "/projects/Reporte-Polvotek.png", status: "Despliegue privado · En producción" },
       { number: "02", title: "Plataforma Web Stronger Human Podcast", type: "Desarrollo web", color: "project-blue", company: "DESARROLLO WEB", description: " Diseño y despliegue integral de una plataforma web completa, desde la conceptualización de la arquitectura hasta la implementación final, con navegación intuitiva e infraestructura estable.", technologies: ["React", "TypeScript", "Next.js", "Tailwind CSS"], image: "/projects/stronger-human1.png", url: "https://strongerhuman.cl" },
     ],
   },
@@ -182,7 +182,7 @@ export default function Home() {
             <article className={`project-row scroll-reveal reveal-delay-${index + 1} ${index % 2 === 1 ? "reverse" : ""}`} key={project.title}>
               <span className="project-number"></span>
               <div className={`project-thumbnail ${project.color}`}><div className="browser-bar"><span className="browser-dots"><i /><i /><i /></span><small>{project.title.toLowerCase().replaceAll(" ", "-")}.com</small></div>{project.image ? <img src={project.image} alt={`Evidencia visual de ${project.title}`} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <span>{profile === "code" ? "&lt;/&gt;" : "REC ●"}</span>}</div>
-              <div className="project-name"><p className="project-company">{project.company}</p><h3>{project.title}</h3><div className="project-description"><p>{project.description}</p></div><div className="project-tech">{project.technologies.map((technology) => <span key={technology}>{technology}</span>)}</div><a className="project-link" href={project.url} target={project.url.startsWith("http") ? "_blank" : undefined} rel={project.url.startsWith("http") ? "noreferrer" : undefined}>Visitar sitio <span>↗</span></a></div>
+              <div className="project-name"><p className="project-company">{project.company}</p><h3>{project.title}</h3><div className="project-description"><p>{project.description}</p></div><div className="project-tech">{project.technologies.map((technology) => <span key={technology}>{technology}</span>)}</div>{"status" in project ? <span className="project-status">{project.status}</span> : <a className="project-link" href={project.url} target={project.url.startsWith("http") ? "_blank" : undefined} rel={project.url.startsWith("http") ? "noreferrer" : undefined}>Visitar sitio <span>↗</span></a>}</div>
             </article>
           ))}
         </div>

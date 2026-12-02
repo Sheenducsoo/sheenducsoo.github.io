@@ -97,6 +97,7 @@ footer { align-items: end; background: var(--ink); color: var(--paper); display:
 
 .projects-section { padding-bottom: 110px; padding-top: 92px; position: relative; }.projects-section .section-heading { align-items: start; display: block; margin-bottom: 58px; }.projects-section .section-heading .section-label { color: var(--ink); font-size: clamp(30px, 4vw, 48px); font-weight: 800; letter-spacing: -.05em; margin: 0; padding-bottom: 18px; position: relative; text-transform: none; }.projects-section .section-heading .section-label:before { color: var(--coral); content: "03."; font-family: monospace; font-size: 18px; letter-spacing: 0; margin-right: 18px; vertical-align: middle; }.projects-section .section-heading .section-label:after { background: var(--coral); bottom: 0; content: ""; height: 3px; left: 0; position: absolute; width: 96px; }.projects-section .section-heading > span { display: none; }
 .project-row { min-height: 360px; }.project-name { align-self: center; }.project-company { font-size: 12px !important; font-weight: 800; letter-spacing: .16em; }.project-company:after { background: var(--coral); content: ""; display: block; height: 3px; margin-top: 14px; width: 58px; }.project-name h3 { font-size: clamp(26px, 3vw, 42px); font-weight: 800; letter-spacing: -.06em; line-height: .95; margin: 24px 0 18px; }.project-description { background: color-mix(in srgb, var(--paper) 78%, #102033 22%); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }.project-description p { color: var(--muted); font-family: var(--font-geist-sans), Arial, sans-serif; font-size: 14px; line-height: 1.55; margin: 0; }.project-tech { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }.project-tech span { background: color-mix(in srgb, var(--paper) 82%, #102033 18%); border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-family: monospace; font-size: 10px; padding: 9px 12px; }.site-shell.code .projects-section { background: radial-gradient(circle at 20% 22%, rgba(53, 134, 164, .12), transparent 34%); }.site-shell.code .project-description { background: rgba(13, 25, 43, .88); border-color: rgba(150, 192, 221, .18); }.site-shell.code .project-description p { color: #aebdcc; }.site-shell.code .project-tech span { background: rgba(12, 24, 43, .9); color: #aebdcc; }
+.project-status { align-self: flex-start; background: var(--coral); border: 1px solid var(--coral); border-radius: 999px; color: var(--paper); display: inline-flex; font-size: 11px; font-weight: 700; line-height: 1; margin-top: 28px; padding: 10px 24px; text-transform: uppercase; }
 @media (max-width: 700px) { .projects-section { padding-bottom: 70px; padding-top: 65px; }.projects-section .section-heading { margin-bottom: 35px; }.projects-section .section-heading .section-label { font-size: 30px; }.projects-section .section-heading .section-label:before { font-size: 13px; margin-right: 10px; }.project-row { min-height: 0; }.project-name h3 { font-size: 28px; }.project-description { padding: 16px; }.project-description p { font-size: 13px; } }
 
 .intro-section, .tools-area, .projects-section, .timeline-section { scroll-margin-top: 12vh; }
@@ -1053,4 +1054,23 @@ footer { padding-left: 7vw; padding-right: 7vw; }
 @media (max-width: 700px) {
 	.project-thumbnail img { object-fit: cover; }
 	.project-thumbnail.project-blue img { object-fit: fill; }
+}
+
+.project-thumbnail.project-coral,
+.project-thumbnail.project-blue,
+.project-row.reverse .project-thumbnail.project-blue {
+	align-self: center;
+	aspect-ratio: 1.8;
+	display: block;
+	height: auto;
+	min-height: 0;
+	position: relative;
+}
+.project-row.reverse .project-thumbnail.project-coral{
+	align-self: center;
+	aspect-ratio: 1.8;
+	display: block;
+	height: auto;
+	min-height: 0;
+	position: relative;
 }
