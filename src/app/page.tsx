@@ -41,7 +41,7 @@ const profileContent = {
     ],
     projects: [
       { number: "01", title: "Plataforma Web para Reportes comerciales", type: "Automatización", color: "project-coral", company: "AUTOMATIZACIÓN", description: "Landing page y pipeline de automatización para extraer y generar informes de datos operativos, eliminando tareas manuales y mejorando los tiempos y la precisión comercial.", technologies: ["Node.js", "Python", "Docker", "Render"], image: "/projects/Reporte-Polvotek.png", status: "Despliegue privado · En producción" },
-      { number: "02", title: "Plataforma Web Stronger Human Podcast", type: "Desarrollo web", color: "project-blue", company: "DESARROLLO WEB", description: " Diseño y despliegue integral de una plataforma web completa, desde la conceptualización de la arquitectura hasta la implementación final, con navegación intuitiva e infraestructura estable.", technologies: ["React", "TypeScript", "Next.js", "Tailwind CSS"], image: "/projects/stronger-human1.png", url: "https://strongerhuman.cl" },
+      { number: "02", title: "Plataforma Web Stronger Human Podcast", type: "Desarrollo web", color: "project-blue", company: "DESARROLLO WEB", description: " Diseño y despliegue integral de una plataforma web completa, desde la conceptualización de la arquitectura hasta la implementación final, con navegación intuitiva e infraestructura estable.", technologies: ["React", "TypeScript", "Next.js", "Tailwind CSS"], image: "/projects/stronger-human2.png", url: "https://strongerhuman.cl" },
     ],
   },
   film: {
