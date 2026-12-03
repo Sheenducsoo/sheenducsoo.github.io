@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { CSSProperties } from "react";
 
 type Profile = "code" | "film";
 
@@ -78,6 +77,7 @@ export default function Home() {
   const [activeSection, setActiveSection] = useState("inicio");
   const [photoLoaded, setPhotoLoaded] = useState(true);
   const [activeTimeline, setActiveTimeline] = useState(0);
+  const [visibleTimelineItems, setVisibleTimelineItems] = useState<Set<number>>(() => new Set());
   const content = profileContent[profile];
 
   useEffect(() => {
@@ -102,35 +102,86 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    const timelineList = document.querySelector<HTMLElement>(".timeline-list");
     const timelineItems = Array.from(document.querySelectorAll<HTMLElement>(".timeline-item"));
-    if (!timelineItems.length) return;
+    setVisibleTimelineItems(new Set());
+    const timelineNodes = timelineItems
+      .map((item) => item.querySelector<HTMLElement>(".timeline-node"))
+      .filter((node): node is HTMLElement => node !== null);
+    if (!timelineList || !timelineItems.length || timelineNodes.length !== timelineItems.length) return;
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const index = timelineItems.indexOf(entry.target as HTMLElement);
-          if (index >= 0) setActiveTimeline(index);
-          entry.target.classList.add("is-visible");
+    let frame = 0;
+    const updateTimeline = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const activationY = window.innerHeight * 0.46;
+        const nodePositions = timelineNodes.map((node) => {
+          const rect = node.getBoundingClientRect();
+          return rect.top + rect.height / 2;
+        });
+        const firstNode = nodePositions[0];
+        const lastNode = nodePositions[nodePositions.length - 1];
+        const progress = lastNode > firstNode
+          ? Math.max(0, Math.min(1, (activationY - firstNode) / (lastNode - firstNode)))
+          : 0;
+        const progressEnd = progress === 0 ? 0 : firstNode + progress * (lastNode - firstNode);
+        const progressHeight = Math.max(0, progressEnd - timelineList.getBoundingClientRect().top);
+        timelineList.style.setProperty("--active-progress", `${progressHeight}px`);
+
+        let nextActive = 0;
+        for (let index = 1; index < nodePositions.length; index += 1) {
+          if (nodePositions[index] > activationY) break;
+          nextActive = index;
         }
+        setActiveTimeline((current) => current === nextActive ? current : nextActive);
       });
-    }, { threshold: 0.35, rootMargin: "-10% 0px -25%" });
+    };
 
-    timelineItems.forEach((item) => observer.observe(item));
-    return () => observer.disconnect();
+    const visibilityObserver = "IntersectionObserver" in window
+      ? new IntersectionObserver((entries) => {
+        setVisibleTimelineItems((current) => {
+          const next = new Set(current);
+          let changed = false;
+          entries.forEach((entry) => {
+            const index = timelineItems.indexOf(entry.target as HTMLElement);
+            if (index < 0 || next.has(index) === entry.isIntersecting) return;
+            if (entry.isIntersecting) next.add(index);
+            else next.delete(index);
+            changed = true;
+          });
+          return changed ? next : current;
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" })
+      : null;
+
+    if (visibilityObserver) timelineItems.forEach((item) => visibilityObserver.observe(item));
+    else setVisibleTimelineItems(new Set(timelineItems.map((_, index) => index)));
+    updateTimeline();
+    window.addEventListener("scroll", updateTimeline, { passive: true });
+    window.addEventListener("resize", updateTimeline);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updateTimeline);
+      window.removeEventListener("resize", updateTimeline);
+      visibilityObserver?.disconnect();
+    };
   }, [profile]);
 
   useEffect(() => {
     const revealItems = Array.from(document.querySelectorAll<HTMLElement>(".scroll-reveal"));
     if (!revealItems.length) return;
 
+    if (!("IntersectionObserver" in window)) {
+      revealItems.forEach((item) => item.classList.add("is-visible"));
+      return;
+    }
+
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
+        entry.target.classList.toggle("is-visible", entry.isIntersecting);
       });
-    }, { threshold: 0.16, rootMargin: "0px 0px -8%" });
+    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
 
     revealItems.forEach((item) => observer.observe(item));
     return () => observer.disconnect();
@@ -169,17 +220,17 @@ export default function Home() {
 
       <section className="intro-section" id="sobre-mi">
         <div className="intro-grid">
-          <div className={`intro-photo`}><div className={`photo-placeholder ${photoLoaded ? "has-photo" : ""}`}>{photoLoaded ? <img src={profile === "film" ? "/projects/fotoperfil.jpg" : "/profile-photo.jpg"} alt="Retrato de Sheen Fernández" onError={() => setPhotoLoaded(false)} /> : <span>SF</span>}</div></div>
-          <div className="intro-copy"><p className="section-label">Acerca de mí</p><p>{content.intro}</p><div className="specialty-grid">{content.specialties.map((specialty) => <article className="specialty-card" key={specialty.title}><h3>{specialty.title}</h3><p>{specialty.text}</p></article>)}</div></div>
+          <div className="intro-photo scroll-reveal reveal-from-left"><div className={`photo-placeholder ${photoLoaded ? "has-photo" : ""}`}>{photoLoaded ? <img src={profile === "film" ? "/projects/fotoperfil.jpg" : "/profile-photo.jpg"} alt="Retrato de Sheen Fernández" onError={() => setPhotoLoaded(false)} /> : <span>SF</span>}</div></div>
+          <div className="intro-copy scroll-reveal reveal-from-right reveal-delay-1"><p className="section-label">Acerca de mí</p><p>{content.intro}</p><div className="specialty-grid">{content.specialties.map((specialty, index) => <article className={`specialty-card scroll-reveal reveal-from-right reveal-delay-${index + 1}`} key={specialty.title}><h3>{specialty.title}</h3><p>{specialty.text}</p></article>)}</div></div>
         </div>
-        <div className="tools-area" id="herramientas"><div className="tools-heading scroll-reveal"><p className="section-label">Mis Herramientas</p><p>{content.toolsIntro}</p></div><div className="tool-groups">{content.toolGroups.map((group, index) => <article className={`tool-group scroll-reveal reveal-delay-${index + 1}`} key={group.title}><h3>{group.title}</h3><p>{group.note}</p><div className="tool-list">{group.tools.map((tool) => <span key={tool}>{tool}</span>)}</div></article>)}</div></div>
+        <div className="tools-area" id="herramientas"><div className="tools-heading scroll-reveal reveal-drop"><p className="section-label">Mis Herramientas</p><p>{content.toolsIntro}</p></div><div className="tool-groups">{content.toolGroups.map((group, index) => <article className={`tool-group scroll-reveal reveal-drop reveal-delay-${index + 1}`} key={group.title}><h3>{group.title}</h3><p>{group.note}</p><div className="tool-list">{group.tools.map((tool) => <span key={tool}>{tool}</span>)}</div></article>)}</div></div>
       </section>
 
       <section className="projects-section" id="proyectos">
         <div className="section-heading"><p className="section-label">Proyectos destacados</p><span>Selección de trabajo ↘</span></div>
         <div className="project-list">
           {content.projects.map((project, index) => (
-            <article className={`project-row scroll-reveal reveal-delay-${index + 1} ${index % 2 === 1 ? "reverse" : ""}`} key={project.title}>
+            <article className={`project-row scroll-reveal ${index % 2 === 0 ? "reveal-from-left" : "reveal-from-right"} reveal-delay-${index + 1} ${index % 2 === 1 ? "reverse" : ""}`} key={project.title}>
               <span className="project-number"></span>
               <div className={`project-thumbnail ${project.color}`}><div className="browser-bar"><span className="browser-dots"><i /><i /><i /></span><small>{project.title.toLowerCase().replaceAll(" ", "-")}.com</small></div>{project.image ? <img src={project.image} alt={`Evidencia visual de ${project.title}`} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <span>{profile === "code" ? "&lt;/&gt;" : "REC ●"}</span>}</div>
               <div className="project-name"><p className="project-company">{project.company}</p><h3>{project.title}</h3><div className="project-description"><p>{project.description}</p></div><div className="project-tech">{project.technologies.map((technology) => <span key={technology}>{technology}</span>)}</div>{"status" in project ? <span className="project-status">{project.status}</span> : <a className="project-link" href={project.url} target={project.url.startsWith("http") ? "_blank" : undefined} rel={project.url.startsWith("http") ? "noreferrer" : undefined}>Visitar sitio <span>↗</span></a>}</div>
@@ -188,11 +239,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="timeline-section" id="recorrido"><div className="section-heading"><p className="section-label">Recorrido</p></div><div className="timeline-list" style={{ "--active-progress": `${activeTimeline * (100 / Math.max(content.timeline.length - 1, 1))}%` } as CSSProperties}>{content.timeline.map((item: TimelineItem, index) => <article className={`timeline-item ${index === activeTimeline ? "is-active" : ""}`} key={item.date}><span className="timeline-node" aria-hidden="true" /><div className="timeline-card"><span className="timeline-date timeline-card-date">{item.date}</span><h3>{item.title}</h3>{(item.logo || item.company) && <div className="timeline-company-row">{item.logo && <img className="company-logo" src={item.logo} alt="Logo de la empresa" loading="lazy" decoding="async" />}{item.company && <div><p className="timeline-company">{item.company}</p><span className="timeline-label">{item.label}</span></div>}</div>}<p className="timeline-description">{item.text}</p>{item.highlights && <div className="timeline-detail"><p className="timeline-detail-label">Logros</p><ul className="timeline-highlights">{item.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul></div>}</div></article>)}</div></section>
+      <section className="timeline-section" id="recorrido"><div className="section-heading"><p className="section-label">Recorrido</p></div><div className="timeline-list">{content.timeline.map((item: TimelineItem, index) => <article className={`timeline-item ${index === activeTimeline ? "is-active" : ""} ${visibleTimelineItems.has(index) ? "is-visible" : ""}`} key={item.date}><span className="timeline-node" aria-hidden="true" /><div className="timeline-card"><span className="timeline-date timeline-card-date">{item.date}</span><h3>{item.title}</h3>{(item.logo || item.company) && <div className="timeline-company-row">{item.logo && <img className="company-logo" src={item.logo} alt="Logo de la empresa" loading="lazy" decoding="async" />}{item.company && <div><p className="timeline-company">{item.company}</p><span className="timeline-label">{item.label}</span></div>}</div>}<p className="timeline-description">{item.text}</p>{item.highlights && <div className="timeline-detail"><p className="timeline-detail-label">Logros</p><ul className="timeline-highlights">{item.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul></div>}</div></article>)}</div></section>
 
-      {profile === "code" && <section className="values-section" id="formacion"><div className="section-heading academic-heading"><p className="section-label">Formación académica</p></div><div className="academic-cards"><article className="academic-card education-card"><div className="university-heading"><div className="university-logo"><img src="/projects/UAutonoma.png" alt="Logo de la Universidad Autónoma de Chile" /></div><div className="university-copy"><h2>Universidad Autónoma de Chile</h2><p className="academic-degree">Ingeniería Civil Informática</p><p className="academic-card-label">Marzo 2022 — Marzo 2027(Actualidad)</p><p>Formación integral en desarrollo web, gestión de proyectos tecnológicos y ciencias de la computación, con participación activa en proyectos académicos y grupos de estudio.</p></div></div></article><article className="academic-card values-card"><h3 className="values-card-title"><span aria-hidden="true">✓</span>Enfoques y valores</h3><div className="academic-value"><h3>Resolución de problemas</h3><p>Mentalidad estructurada y diagnóstico metódico para detectar cuellos de botella en software.</p></div><div className="academic-value"><h3>Gestión de proyectos</h3><p>Levantamiento de requerimientos, diseño, análisis y desarrollo con gobernanza desde el inicio hasta el final.</p></div><div className="academic-value"><h3>Aprendizaje continuo</h3><p>Exploración proactiva y entusiasta de nuevas herramientas, ideas y formas de construir mejor.</p></div></article></div></section>}
+      {profile === "code" && <section className="values-section" id="formacion"><div className="section-heading academic-heading scroll-reveal reveal-drop"><p className="section-label">Formación académica</p></div><div className="academic-cards"><article className="academic-card education-card scroll-reveal reveal-drop reveal-delay-1"><div className="university-heading"><div className="university-logo"><img src="/projects/UAutonoma.png" alt="Logo de la Universidad Autónoma de Chile" /></div><div className="university-copy"><h2>Universidad Autónoma de Chile</h2><p className="academic-degree">Ingeniería Civil Informática</p><p className="academic-card-label">Marzo 2022 — Marzo 2027(Actualidad)</p><p>Formación integral en desarrollo web, gestión de proyectos tecnológicos y ciencias de la computación, con participación activa en proyectos académicos y grupos de estudio.</p></div></div></article><article className="academic-card values-card scroll-reveal reveal-drop reveal-delay-2"><h3 className="values-card-title"><span aria-hidden="true">✓</span>Enfoques y valores</h3><div className="academic-value"><h3>Resolución de problemas</h3><p>Mentalidad estructurada y diagnóstico metódico para detectar cuellos de botella en software.</p></div><div className="academic-value"><h3>Gestión de proyectos</h3><p>Levantamiento de requerimientos, diseño, análisis y desarrollo con gobernanza desde el inicio hasta el final.</p></div><div className="academic-value"><h3>Aprendizaje continuo</h3><p>Exploración proactiva y entusiasta de nuevas herramientas, ideas y formas de construir mejor.</p></div></article></div></section>}
 
-      <footer id="contacto"><div><p className="section-label contact-label">Contacto</p><h2 className="contact-heading">{profile === "code" ? <>¿Hablemos de tu<br /><em>próximo proyecto?</em></> : <>Hagamos algo<br /><em>que se recuerde.</em></>}</h2><p className="footer-cta">{profile === "code" ? "Construyamos una solución clara, sólida y preparada para crecer." : "Convirtamos una idea en una experiencia audiovisual con intención."}</p><div className="social-links"><a href="https://www.linkedin.com/in/sheen-fernandez-806b97337/" target="_blank" rel="noreferrer">LinkedIn <span>↗</span></a><a href="https://www.instagram.com/__shxxn__ducsxx/" target="_blank" rel="noreferrer">Instagram <span>↗</span></a></div></div><p className="footer-note">© 2026 Sheen Fernández</p></footer>
+      <footer id="contacto"><div><p className="section-label contact-label">Contacto</p><h2 className="contact-heading">{profile === "code" ? <>¿Hablemos de tu<br /><em>próximo proyecto?</em></> : <>Hagamos algo<br /><em>que se recuerde.</em></>}</h2><p className="footer-cta">{profile === "code" ? "Construyamos una solución clara, sólida y preparada para crecer." : "Convirtamos una idea en una experiencia audiovisual con intención."}</p><div className="social-links"><a className="social-linkedin" href="https://www.linkedin.com/in/sheen-fernandez-806b97337/" target="_blank" rel="noreferrer">LinkedIn <span>↗</span></a><a className="social-instagram" href="https://www.instagram.com/__shxxn__ducsxx/" target="_blank" rel="noreferrer">Instagram <span>↗</span></a></div></div><p className="footer-note">© 2026 Sheen Fernández</p></footer>
     </main>
   );
 }
