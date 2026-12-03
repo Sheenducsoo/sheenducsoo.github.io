@@ -703,10 +703,10 @@ footer { padding-left: 7vw; padding-right: 7vw; }
 }
 
 /* Use a stronger blue CTA for the engineering profile. */
-.site-shell.code .primary-button { background: #0ccff1; border-color: #1688c4; color: #000000; }
-.site-shell.code .primary-button span { color: #000000; }
-.site-shell.code .primary-button:hover { background: #0b64a0; border-color: #0b64a0; color: #fffefe; }
-.site-shell.code .primary-button:hover span { color: #ffffff; }
+.site-shell.code .primary-button {background: #0b64a0; border-color: #0b64a0; color: #fffefe; }
+.site-shell.code .primary-button span { color: #ffffff; }
+.site-shell.code .primary-button:hover {  background: #0ccff1; border-color: #1688c4; color: #000000;}
+.site-shell.code .primary-button:hover span { color: #000000; }
 
 .site-shell.code .secondary-button { background: #ffffff; border-color: #ffffff; color: #030303; }
 .site-shell.code .secondary-button span { color: #000000; }
@@ -913,7 +913,7 @@ footer { padding-left: 7vw; padding-right: 7vw; }
 .instagram-mark { border-radius: 7px; font-size: 19px; line-height: 1; }
 
 @media (max-width: 700px) {
-	.hero { min-height: auto; padding-bottom: 58px; }
+	.hero { min-height: auto; padding-bottom: 82px; }
 	.hero-socials { margin-top: 28px; }
 }
 
@@ -1025,6 +1025,16 @@ footer { padding-left: 7vw; padding-right: 7vw; }
 
 .project-thumbnail img { object-fit: cover; }
 .project-thumbnail.project-blue img { object-fit: fill; }
+
+.intro-section { padding-bottom: 68px; }
+.tools-area { padding-bottom: 36px; }
+.projects-section { padding-top: 34px; }
+
+@media (max-width: 700px) {
+	.intro-section { padding-bottom: 45px; }
+	.tools-area { padding-bottom: 21px; }
+	.projects-section { padding-top: 41px; }
+}
 @media (max-width: 700px) {
 	.project-thumbnail img { object-fit: cover; }
 	.project-thumbnail.project-blue img { object-fit: fill; }
